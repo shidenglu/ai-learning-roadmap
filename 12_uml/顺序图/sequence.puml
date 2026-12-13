@@ -1,0 +1,83 @@
+@startuml
+title 嵌入式设备启动时序图
+
+actor 用户
+
+participant Application as 应用层
+participant DeviceManager as 设备管理模块
+participant Driver as 驱动模块
+participant DMA as DMA控制器
+participant GIC as 中断控制器
+participant Hardware as 硬件设备
+participant Logger as 日志模块
+
+用户 -> 应用层 : startDevice(deviceId)
+
+activate 应用层
+
+应用层 -> 设备管理模块 : startDevice(deviceId)
+activate 设备管理模块
+
+设备管理模块 -> 设备管理模块 : checkDeviceStatus()
+
+alt 设备状态正常
+
+    设备管理模块 -> 驱动模块 : init()
+    activate 驱动模块
+
+    驱动模块 -> DMA : init()
+    activate DMA
+    DMA --> 驱动模块 : initResult
+    deactivate DMA
+
+    驱动模块 -> 中断控制器 : configure()
+    activate 中断控制器
+    中断控制器 --> 驱动模块 : configureResult
+    deactivate 中断控制器
+
+    alt DMA和中断初始化成功
+
+        驱动模块 -> 硬件设备 : checkHardware()
+        硬件设备 --> 驱动模块 : hardwareStatus
+
+        alt 硬件状态正常
+
+            驱动模块 -> 硬件设备 : enable()
+            硬件设备 --> 驱动模块 : enableResult
+
+            驱动模块 -> 日志模块 : writeLog("设备启动成功")
+            驱动模块 --> 设备管理模块 : initSuccess()
+
+            设备管理模块 --> 应用层 : startSuccess()
+
+        else 硬件状态异常
+
+            驱动模块 -> 日志模块 : writeLog("硬件异常")
+            驱动模块 --> 设备管理模块 : hardwareError()
+            设备管理模块 --> 应用层 : startFailed()
+
+        end
+
+    else 初始化失败
+
+        驱动模块 -> 日志模块 : writeLog("驱动初始化失败")
+        驱动模块 --> 设备管理模块 : initFailed()
+        设备管理模块 --> 应用层 : startFailed()
+
+    end
+
+    deactivate 驱动模块
+
+else 设备状态异常
+
+    设备管理模块 --> 应用层 : invalidState()
+
+end
+
+deactivate 设备管理模块
+
+应用层 --> 用户 : 返回启动结果
+
+deactivate 应用层
+
+@enduml
