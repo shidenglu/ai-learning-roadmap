@@ -1,0 +1,31 @@
+
+@startuml
+
+left to right direction
+
+actor "用户" as User
+actor "管理员" as Admin
+
+rectangle "设备管理系统" {
+
+    usecase "用户登录" as UC1
+    usecase "身份验证" as UC2
+    usecase "查询设备" as UC3
+    usecase "注册设备" as UC4
+    usecase "启动设备" as UC5
+    usecase "初始化驱动" as UC6
+    usecase "故障处理" as UC7
+
+    UC1 ..> UC2 : <<include>>
+    UC5 ..> UC6 : <<include>>
+    UC7 ..> UC5 : <<extend>>
+}
+
+User --> UC1
+User --> UC3
+User --> UC5
+
+Admin --> UC4
+Admin --> UC7
+
+@enduml
