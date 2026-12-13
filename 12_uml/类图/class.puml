@@ -1,0 +1,95 @@
+
+@startuml
+
+title UML Class Diagram - Relationships
+
+' =========================
+' 1. 接口与类定义
+' =========================
+
+interface IDriver {
+    +init(): int
+    +read(): int
+    +write(): int
+}
+
+abstract class BaseDriver {
+    #driverName: String
+    +init(): int
+}
+
+class UARTDriver {
+    +read(): int
+    +write(): int
+}
+
+class SPIDriver {
+    +read(): int
+    +write(): int
+}
+
+class DriverManager {
+    +register(driver: IDriver): void
+    +startAll(): void
+}
+
+class Device {
+    -deviceName: String
+}
+
+class DriverConfig {
+    +baudRate: int
+}
+
+class Register {
+    +address: long
+}
+
+class HardwareController {
+    +accessRegister(): void
+}
+
+' =========================
+' 2. 泛化关系（继承）
+' =========================
+
+BaseDriver <|-- UARTDriver : 继承
+BaseDriver <|-- SPIDriver : 继承
+
+' =========================
+' 3. 实现关系
+' =========================
+
+IDriver <|.. BaseDriver : 实现
+
+' =========================
+' 4. 关联关系
+' =========================
+
+DriverManager --> Device : 管理
+
+' =========================
+' 5. 依赖关系
+' =========================
+
+DriverManager ..> IDriver : 使用
+
+' =========================
+' 6. 聚合关系
+' =========================
+
+DriverManager o-- Device : 包含
+
+' =========================
+' 7. 组合关系
+' =========================
+
+UARTDriver *-- DriverConfig : 持有配置
+
+' =========================
+' 8. 普通关联方向示例
+' =========================
+
+HardwareController --> Register : 访问
+
+@enduml
