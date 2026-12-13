@@ -36,7 +36,7 @@ class SPIFactory implements DeviceFactory {
     }
 }
 
-public class factoryMethod {
+public class Main {
     public static void main(String[] args) {
 
         DeviceFactory factory = new UARTFactory();
